@@ -1,0 +1,71 @@
+name: Deploy masuda-kuji-player to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site.zip.part*'
+      - 'gate.js'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract website
+        run: |
+          set -e
+          cat site.zip.part* > site.zip
+          unzip -tq site.zip
+          mkdir _site
+          unzip -q site.zip -d _site
+          if [ ! -f _site/index.html ] \
+             && [ "$(find _site -mindepth 1 -maxdepth 1 -type d | wc -l)" = "1" ]; then
+            INNER="$(find _site -mindepth 1 -maxdepth 1 -type d)"
+            cp -a "$INNER"/. _site/
+            rm -rf "$INNER"
+          fi
+          test -f _site/index.html
+          if [ -f gate.js ]; then
+            cp gate.js _site/gate.js
+            python3 - <<'PYEOF'
+          import hashlib, pathlib
+          p = pathlib.Path('_site/index.html')
+          html = p.read_text(encoding='utf-8')
+          if 'gate.js' not in html:
+              assert '<head>' in html
+              ver = hashlib.sha256(pathlib.Path('gate.js').read_bytes()).hexdigest()[:12]
+              html = html.replace('<head>', f'<head>\n<script src="gate.js?v={ver}"></script>', 1)
+              p.write_text(html, encoding='utf-8')
+          PYEOF
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
