@@ -1,4 +1,4 @@
-// Password gate for the RHYTHM LIVE site (casual deterrent, not real security:
+// Password gate for the SONG PLAYER site (casual deterrent, not real security:
 // GitHub Pages is static, so assets stay directly reachable by URL).
 // Injected into index.html at deploy time by .github/workflows/deploy.yml,
 // so game updates keep the gate. Change the password by replacing HASH with
@@ -30,7 +30,7 @@
       'background:#05060d;color:#f5eeda;display:flex;flex-direction:column;' +
       'align-items:center;justify-content:center;gap:16px;font-family:sans-serif;padding:24px;box-sizing:border-box';
     box.innerHTML =
-      '<div style="font-size:22px;font-weight:700;text-align:center">ますだくうじ RHYTHM LIVE</div>' +
+      '<div style="font-size:22px;font-weight:700;text-align:center">ますだくうじソングプレーヤー</div>' +
       '<div style="font-size:14px;opacity:.8;text-align:center">パスワードを入力してください</div>' +
       '<input id="masuda-gate-pw" type="password" autocomplete="current-password" ' +
       'style="font-size:18px;padding:12px 16px;border-radius:10px;border:1px solid #3c4770;' +
