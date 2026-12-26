@@ -6,6 +6,7 @@ on:
     paths:
       - 'site.zip.part*'
       - 'gate.js'
+      - 'data.js'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -42,6 +43,9 @@ jobs:
             rm -rf "$INNER"
           fi
           test -f _site/index.html
+          # Lyric/data fixes can be shipped as a repo-root data.js overlay,
+          # without re-uploading the whole split site archive.
+          if [ -f data.js ]; then cp data.js _site/data.js; fi
           if [ -f gate.js ]; then
             cp gate.js _site/gate.js
             python3 - <<'PYEOF'
