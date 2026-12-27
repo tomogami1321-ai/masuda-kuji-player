@@ -7,6 +7,7 @@ on:
       - 'site.zip.part*'
       - 'gate.js'
       - 'data.js'
+      - 'update.zip'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -36,6 +37,7 @@ jobs:
           unzip -tq site.zip
           mkdir _site
           unzip -q site.zip -d _site
+          # Strip a single wrapping folder, if the zip has one.
           if [ ! -f _site/index.html ] \
              && [ "$(find _site -mindepth 1 -maxdepth 1 -type d | wc -l)" = "1" ]; then
             INNER="$(find _site -mindepth 1 -maxdepth 1 -type d)"
@@ -43,9 +45,15 @@ jobs:
             rm -rf "$INNER"
           fi
           test -f _site/index.html
+          # Diff overlay: new/changed files only (e.g. a new song), applied
+          # over the base split archive without re-uploading all of it.
+          if [ -f update.zip ]; then unzip -oq update.zip -d _site; fi
           # Lyric/data fixes can be shipped as a repo-root data.js overlay,
           # without re-uploading the whole split site archive.
           if [ -f data.js ]; then cp data.js _site/data.js; fi
+
+          # Password gate: inject gate.js into the page if present, so
+          # future site.zip updates keep the gate automatically.
           if [ -f gate.js ]; then
             cp gate.js _site/gate.js
             python3 - <<'PYEOF'
